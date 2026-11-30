@@ -14,7 +14,9 @@ const PLANS = [
   {
     week: "2026-11-30",
     items: [
-      { label: "Key Practice", type: "guide", guide: "2026-11-30-key-practice" }
+      { label: "Backer Backspace", type: "link", url: "https://docs.google.com/presentation/d/1_IGY_BWOtoGuj0qBQKJAivvCqw8tRkZq7U1IY5YP3zc/edit?slide=id.p#slide=id.p" },
+      { label: "Key Practice", type: "guide", guide: "2026-11-30-key-practice" },
+      { label: "How to play Key Practice", type: "guide", guide: "2026-11-30-how-to-play-key-practice" }
     ]
   },
   {

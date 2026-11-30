@@ -11,6 +11,18 @@
 
 const GUIDES = [
   {
+    id: "2026-11-30-how-to-play-key-practice",
+    title: "How to play Key Practice",
+    date: "2026-11-30",
+    steps: [
+      { img: "guides/2026-11-30-how-to-play-key-practice/1.jpg", say: "Type your name" },
+      { img: "guides/2026-11-30-how-to-play-key-practice/2.jpg", say: "Tap Start" },
+      { img: "guides/2026-11-30-how-to-play-key-practice/3.jpg", say: "Tap Play All" },
+      { img: "guides/2026-11-30-how-to-play-key-practice/4.jpg", say: "Tap between the words" },
+      { img: "guides/2026-11-30-how-to-play-key-practice/5.jpg", say: "Press the space bar" }
+    ]
+  },
+  {
     id: "2026-11-30-key-practice",
     title: "Key Practice",
     date: "2026-11-30",
