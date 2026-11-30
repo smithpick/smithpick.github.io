@@ -48,7 +48,7 @@
 - Name Typing and Tap Lights (guide id 2026-11-16-name-typing; 9 steps: Open Classlink, Classroom, Technology, Tap Google Forms, Tap the box (email checkbox), Type your name, Tap Submit, Tap the Tap Lights link (form's confirmation message links to Tap Lights), Tap Keyboard (new Tap Lights home screen, other tiles dimmed). Closing the form tab was too hard for K on Nov 16, so the form's done page now carries the next link instead. Form pictures: his bookmarks bar and email covered.)
 - Choice Board (2026-11-23-choice-board: Open Classlink, Classroom, Technology, Tap the Choice Board (Slides card in a Classroom post), Pick one (the choice slide))
 - Switch tabs (2026-11-24-switch-tabs: Look at the tabs at the top (tab row boxed), Tap the name. NOT the X (Classroom tab name boxed, X left outside the box). From his form screenshot, bookmarks covered. Kids struggled with tab X on Nov 16.)
-- Key Practice (2026-11-30-key-practice: Open Classlink, Classroom, Technology, Tap Key Practice (Google Sites card in a Classroom post). Steps inside Key Practice not added yet.)
+- Key Practice (2026-11-30-key-practice: Open Classlink, Classroom, Technology, Tap Key Practice (Google Sites card in a Classroom post; step has link https://sites.google.com/plsd.us/key-practice/home so Open launches it). Steps inside Key Practice not added yet; he has 18 screenshots. Kid flow: name + Start, pick a key (Space, Backspace, Shift, Escape, Full Screen, Play All), 5 questions each, star results, end screen 'Show Mr. Smith!', teacher holds done 1.5 s to reset.)
 - How to open Seesaw (Open Classlink, purple S, green robot, Tap Start on generic card)
 
 ## Weekly plan
