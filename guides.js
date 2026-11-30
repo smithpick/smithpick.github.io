@@ -19,7 +19,13 @@ const GUIDES = [
       { img: "guides/2026-11-30-how-to-play-key-practice/2.jpg", say: "Tap Start" },
       { img: "guides/2026-11-30-how-to-play-key-practice/3.jpg", say: "Tap Play All" },
       { img: "guides/2026-11-30-how-to-play-key-practice/4.jpg", say: "Tap between the words" },
-      { img: "guides/2026-11-30-how-to-play-key-practice/5.jpg", say: "Press the space bar" }
+      { img: "guides/2026-11-30-how-to-play-key-practice/5.jpg", say: "Press the space bar" },
+      { img: "guides/2026-11-30-how-to-play-key-practice/6.jpg", say: "Tap Next key" },
+      { img: "guides/2026-11-30-how-to-play-key-practice/7.jpg", say: "Press backspace" },
+      { img: "guides/2026-11-30-how-to-play-key-practice/8.jpg", say: "Hold shift. Press the letter" },
+      { img: "guides/2026-11-30-how-to-play-key-practice/9.jpg", say: "Press esc" },
+      { img: "guides/2026-11-30-how-to-play-key-practice/10.jpg", say: "Press the full screen key" },
+      { img: "guides/2026-11-30-how-to-play-key-practice/11.jpg", say: "Show Mr. Smith!" }
     ]
   },
   {

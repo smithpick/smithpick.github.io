@@ -126,6 +126,10 @@
   @media (min-width:821px) {
     .gwall.many .gstep { width:calc(20% - 1.6vw); min-width:160px; }
     .gwall.many .gpic { height:clamp(100px, 18vh, 200px); }
+    /* 11+ steps: 6 per row */
+    .gwall.xmany .gstep { width:calc(16.66% - 1.6vw); min-width:140px; padding:1vh .6vw 1.4vh; }
+    .gwall.xmany .gpic { height:clamp(80px, 15vh, 180px); }
+    .gwall.xmany .gsay { font-size:clamp(17px, 2.7vh, 30px); }
   }
   /* Edit: tap steps to hide or show them (saved on this device) */
   .gstep.hid { display:none; }
@@ -599,7 +603,9 @@
     gSteps.forEach((d, i) => d.querySelector('.gnum').textContent = i + 1);
     gAllSteps.filter(d => d.classList.contains('hid')).forEach(d => d.querySelector('.gnum').textContent = '\u00d7');
     const editing = gWall.classList.contains('editing');
-    gWall.classList.toggle('many', (editing ? gAllSteps : gSteps).length > 8);
+    const shown = (editing ? gAllSteps : gSteps).length;
+    gWall.classList.toggle('many', shown > 8);
+    gWall.classList.toggle('xmany', shown > 10);
     $('gEdit').textContent = editing ? 'Done' : 'Edit';
     $('gEdit').classList.toggle('editon', editing);
   }
