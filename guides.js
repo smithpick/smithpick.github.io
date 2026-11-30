@@ -11,6 +11,17 @@
 
 const GUIDES = [
   {
+    id: "2026-11-30-key-practice",
+    title: "Key Practice",
+    date: "2026-11-30",
+    steps: [
+      { img: "guides/classlink.jpg", say: "Open Classlink" },
+      { img: "guides/2026-11-11-teach-your-monster/1.jpg", say: "Tap Google Classroom" },
+      { img: "guides/2026-11-11-teach-your-monster/2.jpg", say: "Tap Technology" },
+      { img: "guides/2026-11-30-key-practice/1.jpg", say: "Tap Key Practice" }
+    ]
+  },
+  {
     id: "2026-11-24-switch-tabs",
     title: "Switch tabs",
     date: "2026-11-24",

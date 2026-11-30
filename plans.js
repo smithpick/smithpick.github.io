@@ -12,6 +12,12 @@
 
 const PLANS = [
   {
+    week: "2026-11-30",
+    items: [
+      { label: "Key Practice", type: "guide", guide: "2026-11-30-key-practice" }
+    ]
+  },
+  {
     week: "2026-11-23",
     items: [
       { label: "Choice Board", type: "guide", guide: "2026-11-23-choice-board", icon: "icons/choiceboard.png" },
