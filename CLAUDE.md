@@ -56,7 +56,7 @@
 - Week of Nov 9, 2026: Dance Slides, Teach Your Monster, Login Practice, Classroom, TapLights.
 - Week of Nov 16, 2026: Alphatrain Story (Vooks read aloud, he projects), Name Typing and Tap Lights (one guide, ends in Tap Lights). Board switches on Monday Nov 16.
 - Week of Nov 23, 2026: Choice Board (opens the Choice Board guide; turkey icon cropped from his slide). Slide link: https://docs.google.com/presentation/d/19czg1aMIvAXk5d72q3IF7mgucqQdpOa36Fav-xCBa2I/present?slide=id.cb_slide Choices: Teach Your Monster, Tap Lights, PBS Kids, Typetastic, Once Upon a Farm, Turkey Feathers. Also Switch tabs (added Nov 24).
-- Week of Nov 30, 2026: Backer Backspace (read-aloud book, Google Slides, present mode), Key Practice (opens the Key Practice guide), How to play Key Practice (in-game guide: name, Start, Play All, Space steps; other keys waiting on screenshots).
+- Week of Nov 30, 2026: Baker Backspace (read-aloud book, Google Slides, present mode), Key Practice (opens the Key Practice guide), How to play Key Practice (in-game guide: name, Start, Play All, Space steps; other keys waiting on screenshots).
 
 ## Open items
 - Class chips: waiting on him to paste the updated links-apps-script.gs, set GRADEBOOK_ID, and deploy a new version. Not confirmed on the real board yet.
