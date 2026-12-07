@@ -11,6 +11,17 @@
 
 const GUIDES = [
   {
+    id: "2026-12-07-tech-warmup",
+    title: "Tech Warmup",
+    date: "2026-12-07",
+    steps: [
+      { img: "guides/classlink.jpg", say: "Open Classlink" },
+      { img: "guides/2026-11-11-teach-your-monster/1.jpg", say: "Tap Google Classroom" },
+      { img: "guides/2026-11-11-teach-your-monster/2.jpg", say: "Tap Technology" },
+      { img: "guides/2026-12-07-tech-warmup/1.jpg", say: "Tap the link", link: "https://sites.google.com/plsd.us/pkc-tech-warmup" }
+    ]
+  },
+  {
     id: "2026-11-30-how-to-play-key-practice",
     title: "How to play Key Practice",
     date: "2026-11-30",

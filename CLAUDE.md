@@ -50,6 +50,7 @@
 - Switch tabs (2026-11-24-switch-tabs: Look at the tabs at the top (tab row boxed), Tap the name. NOT the X (Classroom tab name boxed, X left outside the box). From his form screenshot, bookmarks covered. Kids struggled with tab X on Nov 16.)
 - Key Practice (2026-11-30-key-practice: Open Classlink, Classroom, Technology, Tap Key Practice (Google Sites card in a Classroom post; step has link https://sites.google.com/plsd.us/key-practice/home so Open launches it). In-game steps are in the separate How to play Key Practice guide. Kid flow: name + Start, pick a key (Space, Backspace, Shift, Escape, Full Screen, Play All), 5 questions each, star results, end screen 'Show Mr. Smith!', teacher holds done 1.5 s to reset.)
 - How to play Key Practice (2026-11-30-how-to-play-key-practice, 11 steps: Type your name, Tap Start, Tap Play All, Tap between the words, Press the space bar, Tap Next key, Press backspace, Hold shift. Press the letter (cat, not his name), Press esc, Press the full screen key, Show Mr. Smith!. His name, teacher skip, 'hold: done' and the Sites edit pencil covered. Used 11 of the 18 screenshots; Great job / You did screens after Space left out on purpose.)
+- Tech Warmup (2026-12-07-tech-warmup: Open Classlink, Classroom, Technology, Tap the link (Classroom card shows a plain 'Link' title for now; he chose to use it as is; swap the screenshot if the card later shows 'Tech Warmup'). Open button launches the site.)
 - How to open Seesaw (Open Classlink, purple S, green robot, Tap Start on generic card)
 
 ## Weekly plan
@@ -57,7 +58,7 @@
 - Week of Nov 16, 2026: Alphatrain Story (Vooks read aloud, he projects), Name Typing and Tap Lights (one guide, ends in Tap Lights). Board switches on Monday Nov 16.
 - Week of Nov 23, 2026: Choice Board (opens the Choice Board guide; turkey icon cropped from his slide). Slide link: https://docs.google.com/presentation/d/19czg1aMIvAXk5d72q3IF7mgucqQdpOa36Fav-xCBa2I/present?slide=id.cb_slide Choices: Teach Your Monster, Tap Lights, PBS Kids, Typetastic, Once Upon a Farm, Turkey Feathers. Also Switch tabs (added Nov 24).
 - Week of Nov 30, 2026: Baker Backspace (read-aloud book, Google Slides, present mode), Key Practice (opens the Key Practice guide; its Open button launches the site, which is also his demo site with a code). How to play Key Practice taken off the plan Dec 1: game changed (no Play All or full screen key; added Enter and a Stop screen) and he demos it live instead.
-- Week of Dec 7, 2026: Tech Warmup (his new Google Site https://sites.google.com/plsd.us/pkc-tech-warmup, start of class; opens in a new tab), INFOhio (opens the How to open INFOhio guide).
+- Week of Dec 7, 2026: Tech Warmup (opens the Tech Warmup guide; last step's Open launches https://sites.google.com/plsd.us/pkc-tech-warmup), INFOhio (opens the How to open INFOhio guide).
 
 ## Open items
 - Class chips: waiting on him to paste the updated links-apps-script.gs, set GRADEBOOK_ID, and deploy a new version. Not confirmed on the real board yet.
