@@ -12,6 +12,13 @@
 
 const PLANS = [
   {
+    week: "2026-12-07",
+    items: [
+      { label: "Tech Warmup", type: "link",  url: "" },
+      { label: "INFOhio",     type: "guide", guide: "2026-11-11-infohio" }
+    ]
+  },
+  {
     week: "2026-11-30",
     items: [
       { label: "Baker Backspace", type: "link", url: "https://docs.google.com/presentation/d/1_IGY_BWOtoGuj0qBQKJAivvCqw8tRkZq7U1IY5YP3zc/edit?slide=id.p#slide=id.p" },
