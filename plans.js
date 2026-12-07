@@ -14,7 +14,7 @@ const PLANS = [
   {
     week: "2026-12-07",
     items: [
-      { label: "Tech Warmup", type: "link",  url: "" },
+      { label: "Tech Warmup", type: "link",  url: "https://sites.google.com/plsd.us/pkc-tech-warmup" },
       { label: "INFOhio",     type: "guide", guide: "2026-11-11-infohio" }
     ]
   },
