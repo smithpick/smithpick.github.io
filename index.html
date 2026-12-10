@@ -58,6 +58,32 @@
   .timer.done .tdisplay { color:var(--red); animation:pulse 1s ease-in-out infinite; }
   .timer.done .bar i { background:var(--red); }
   @keyframes pulse { 50% { transform:scale(1.06); } }
+  /* timer lives behind the Timer button; opens full screen */
+  .timer { display:none; }
+  body.timeropen .timer { display:flex; position:fixed; inset:0; z-index:85; border-radius:0; gap:4vh; background:var(--card); }
+  body.timeropen .tdisplay { font-size:min(40vh, 26vw); }
+  body.timeropen .bar { width:70%; height:22px; }
+  body.timeropen .chip { font-size:min(4vh, 32px); padding:8px 24px; }
+  .timerclose { position:fixed; left:16px; top:16px; z-index:86; display:none; font-size:clamp(20px, 3vh, 30px); padding:8px 26px; }
+  body.timeropen .timerclose { display:block; }
+
+  /* ---------- home tiles ---------- */
+  .apps { display:grid; grid-template-columns:repeat(4, 1fr); grid-auto-rows:1fr; gap:clamp(8px, 1.6vh, 16px); padding:clamp(10px, 2vh, 20px); min-height:0; }
+  .app { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1vh; min-height:0; overflow:hidden;
+         border-radius:20px; border:3px solid rgba(255,255,255,.25); background:var(--accent2); color:var(--ink);
+         font-weight:700; font-size:clamp(13px, min(2.6vh, 1.6vw), 24px); line-height:1.1; text-align:center; padding:6px; cursor:pointer; }
+  .app:active { transform:scale(.97); }
+  .app .ic { width:min(13vh, 72%); height:auto; aspect-ratio:1; border-radius:22%; display:grid; place-items:center; object-fit:cover; background:#fff; flex:0 1 auto; }
+  .app img.ic.shot { border-radius:14px; border:3px solid #fff; }
+  .app .ic.emo { font-size:min(9vh, 5vw); }
+  .app .ic svg { width:78%; }
+  /* full-screen picture or sign */
+  .showv { position:fixed; inset:0; z-index:50; display:none; flex-direction:column; align-items:center; justify-content:center; gap:3vh;
+           padding:3vh 16px 110px; background:var(--bg); background-color:#bfe3fa; }
+  .showv.show { display:flex; }
+  .showv img { max-width:92vw; max-height:72vh; border-radius:18px; box-shadow:0 10px 40px rgba(0,0,0,.4); }
+  .showv .sign { width:min(52vh, 70vw); aspect-ratio:1; border-radius:22%; display:grid; place-items:center; font-size:min(34vh, 46vw); }
+  .showv h2 { margin:0; font-size:min(9vh, 9vw); color:var(--ink); text-align:center; }
   .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
   .chip { border:3px solid var(--accent); background:var(--btn); color:var(--accent); font-size:min(2.8vh, 22px); font-weight:700;
           border-radius:999px; padding:4px 14px; cursor:pointer; }
@@ -262,12 +288,14 @@
 
   @media (max-width:820px) {
     body { overflow:auto; }
-    .board { grid-template-columns:1fr; height:auto; padding:16px; }
+    .board { grid-template-columns:minmax(0, 1fr); height:auto; padding:16px; }
     .left { grid-template-rows:auto auto; }
-    .clock, .timer { padding:3vh 0; }
+    .clock { padding:3vh 0; }
+    .apps { grid-template-columns:repeat(2, 1fr); grid-auto-rows:150px; }
     .time { font-size:16vw; } .date { font-size:4.5vw; } .avatar { height:24vw; } .tdisplay { font-size:16vw; }
     .item { font-size:24px; }
-    .topbar { order:-2; } .plan { order:-1; }
+    .plan header { flex-wrap:wrap; } .plan header .hbtns { flex-wrap:wrap; }
+    .topbar { order:-2; flex-wrap:wrap; justify-content:center; } .plan { order:-1; }
     .guide { overflow:auto; padding-bottom:110px; }
     .gnav { bottom:96px; } .gnav button { width:60px; height:60px; }
     .nextact { bottom:96px; max-width:70vw; } body.guideopen .nextact { bottom:170px; }
@@ -286,6 +314,7 @@
 <div class="board">
   <div class="topbar">
     <button class="tool" id="bgBtn">Background</button>
+    <button class="tool" id="timerBtn">Timer</button>
     <button class="tool" id="drawBtn">Draw</button>
     <button class="tool" id="qlBtn">Links</button>
     <button class="tool" id="kbdBtn">Keyboard</button>
@@ -300,6 +329,8 @@
         <div class="date" id="date"></div>
       </div>
     </section>
+
+    <section class="card apps" id="apps" aria-label="Apps"></section>
 
     <section class="card timer" id="timer" aria-label="Timer">
       <div class="tdisplay" id="tdisplay">5:00</div>
@@ -366,6 +397,8 @@
 </button>
 <button class="tool drawtoggle" id="drawBtn2">Draw</button>
 <button class="tool kbdtoggle" id="kbdBtn2">Keyboard</button>
+<div class="showv" id="showv"></div>
+<button class="tool timerclose" id="timerClose">Close timer</button>
 <div class="kbd" id="kbd"><iframe id="kbdFrame" title="Chromebook keyboard"></iframe></div>
 <button class="tool kbdclose" id="kbdClose">Close keyboard</button>
 
@@ -412,6 +445,7 @@
 <script src="links-config.js"></script>
 <script src="guides.js"></script>
 <script src="plans.js"></script>
+<script src="tiles.js"></script>
 <script>
 (function(){
   const $ = id => document.getElementById(id);
@@ -438,6 +472,7 @@
     $('tbar').style.width = (total ? Math.max(0, left / total) * 100 : 0) + '%';
     timerEl.classList.toggle('low', running && left <= 30 && left > 0);
     $('startBtn').textContent = running ? 'Pause' : (left < total && left > 0 ? 'Go' : 'Start');
+    $('timerBtn').textContent = running ? 'Timer ' + fmt(left) : (timerEl.classList.contains('done') ? 'Timer done' : 'Timer');
   }
   function setTime(sec) { stop(); timerEl.classList.remove('done'); total = left = Math.max(0, sec); paint(); }
   function stop() { running = false; clearInterval(iv); }
@@ -481,6 +516,8 @@
     if (running) endAt += sec * 1000;
     total = Math.max(total + sec, nl); left = nl; paint();
   }
+  $('timerBtn').onclick = () => document.body.classList.add('timeropen');
+  $('timerClose').onclick = () => document.body.classList.remove('timeropen');
   $('plus').onclick = () => bump(60);
   $('minus').onclick = () => bump(-60);
   paint();
@@ -643,7 +680,7 @@
   function closeSteps() {
     if ($('kbd').classList.contains('show')) setKbd(false);
     document.body.classList.remove('pracmode'); viewer.classList.remove('over');
-    viewer.classList.remove('show'); $('guide').classList.remove('show'); document.body.classList.remove('viewing'); frame.src = 'about:blank';
+    viewer.classList.remove('show'); $('guide').classList.remove('show'); $('showv').classList.remove('show'); document.body.classList.remove('viewing'); frame.src = 'about:blank';
     clearInk(); setDraw(false);
   }
   $('closeView').onclick = closeSteps;
@@ -888,6 +925,35 @@
   $('kbdBtn').onclick = () => setKbd(true);
   $('kbdBtn2').onclick = () => setKbd(true);
   $('kbdClose').onclick = () => setKbd(false);
+
+  /* ---------- home tiles ---------- */
+  const KBD_SVG = '<svg viewBox="0 0 48 32" aria-hidden="true"><rect x="1" y="1" width="46" height="30" rx="5" fill="#1d2433"/><g fill="#fff">' +
+    [0,1,2,3,4,5].map(i => '<rect x="' + (5 + i * 6.6) + '" y="6" width="5" height="5" rx="1"/><rect x="' + (5 + i * 6.6) + '" y="13" width="5" height="5" rx="1"/>').join('') +
+    '<rect x="12" y="21" width="24" height="5" rx="1"/></g></svg>';
+  function showThing(t) {
+    const v = $('showv'); v.innerHTML = '';
+    if (t.img) { const im = document.createElement('img'); im.src = t.img; im.alt = t.say || t.label; v.appendChild(im); }
+    else { const d = document.createElement('div'); d.className = 'sign'; d.style.background = t.color || '#fff'; d.textContent = t.emoji || ''; v.appendChild(d); }
+    const h = document.createElement('h2'); h.textContent = t.say || t.label; v.appendChild(h);
+    v.classList.add('show'); document.body.classList.add('viewing');
+  }
+  (typeof TILES !== 'undefined' ? TILES : []).forEach(t => {
+    const b = document.createElement('button'); b.className = 'app';
+    let ic;
+    if (t.type === 'keyboard') { ic = document.createElement('div'); ic.className = 'ic'; ic.innerHTML = KBD_SVG; }
+    else if (t.icon) { ic = document.createElement('img'); ic.className = 'ic' + (/\.jpg$/.test(t.icon) ? ' shot' : ''); ic.src = t.icon; ic.alt = ''; }
+    else { ic = document.createElement('div'); ic.className = 'ic emo'; ic.style.background = t.color || '#fff'; ic.textContent = t.emoji || ''; }
+    const l = document.createElement('span'); l.textContent = t.label;
+    b.append(ic, l);
+    b.onclick = () => {
+      planPos = null; updNext();
+      if (t.type === 'guide') openGuide(t.guide);
+      else if (t.type === 'link') window.open(presentUrl(t.url), '_blank', 'noopener');
+      else if (t.type === 'keyboard') setKbd(true);
+      else showThing(t);
+    };
+    $('apps').appendChild(b);
+  });
 
   /* ---------- tap the tiger: celebration ---------- */
   let partyT = null, partyRaf = null;

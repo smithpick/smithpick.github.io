@@ -11,6 +11,16 @@
 
 const GUIDES = [
   {
+    id: "2026-12-10-classroom",
+    title: "How to open Classroom",
+    date: "2026-12-10",
+    steps: [
+      { img: "guides/classlink.jpg", say: "Open Classlink" },
+      { img: "guides/2026-11-11-taplights/1.jpg", say: "Tap Google Classroom" },
+      { img: "guides/2026-11-11-taplights/2.jpg", say: "Tap Technology" }
+    ]
+  },
+  {
     id: "2026-12-07-tech-warmup",
     title: "Tech Warmup",
     date: "2026-12-07",
@@ -125,7 +135,7 @@ const GUIDES = [
       { img: "guides/2026-11-11-taplights/1.jpg", say: "Tap Google Classroom" },
       { img: "guides/2026-11-11-taplights/2.jpg", say: "Tap Technology" },
       { img: "guides/2026-11-11-taplights/3-full.jpg", say: "Tap the stars" },
-      { img: "guides/2026-11-11-taplights/4-v2.jpg", say: "Pick one" }
+      { img: "guides/2026-11-11-taplights/4-v2.jpg", say: "Pick one", link: "https://sites.google.com/plsd.us/taplights-pkc/home" }
     ]
   },
   {
