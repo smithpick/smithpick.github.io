@@ -58,7 +58,7 @@
 - Week of Nov 16, 2026: Alphatrain Story (Vooks read aloud, he projects), Name Typing and Tap Lights (one guide, ends in Tap Lights). Board switches on Monday Nov 16.
 - Week of Nov 23, 2026: Choice Board (opens the Choice Board guide; turkey icon cropped from his slide). Slide link: https://docs.google.com/presentation/d/19czg1aMIvAXk5d72q3IF7mgucqQdpOa36Fav-xCBa2I/present?slide=id.cb_slide Choices: Teach Your Monster, Tap Lights, PBS Kids, Typetastic, Once Upon a Farm, Turkey Feathers. Also Switch tabs (added Nov 24).
 - Week of Nov 30, 2026: Baker Backspace (read-aloud book, Google Slides, present mode), Key Practice (opens the Key Practice guide; its Open button launches the site, which is also his demo site with a code). How to play Key Practice taken off the plan Dec 1: game changed (no Play All or full screen key; added Enter and a Stop screen) and he demos it live instead.
-- Week of Dec 7, 2026: Tech Warmup (opens the Tech Warmup guide; last step's Open launches https://sites.google.com/plsd.us/pkc-tech-warmup), INFOhio (opens the How to open INFOhio guide).
+- Week of Dec 7, 2026: Tech Warmup (opens the Tech Warmup guide; last step's Open launches https://sites.google.com/plsd.us/pkc-tech-warmup), Tech Warmup site (direct link on the home screen, https://sites.google.com/plsd.us/pkc-tech-warmup/home, added Dec 10 at his request), INFOhio (opens the How to open INFOhio guide).
 
 ## Open items
 - Class chips: waiting on him to paste the updated links-apps-script.gs, set GRADEBOOK_ID, and deploy a new version. Not confirmed on the real board yet.
