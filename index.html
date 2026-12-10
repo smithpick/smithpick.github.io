@@ -204,6 +204,16 @@
   .gnav { position:fixed; right:16px; bottom:16px; z-index:81; display:none; gap:14px; }
   body.guideopen .gnav { display:flex; }
   body.guideopen.kbdopen .gnav, body.guideopen.pracmode .gnav, body.guideopen.editing .gnav { display:none; }
+  /* Next activity: jump to the next item on this week's plan without going Home */
+  .nextact { position:fixed; right:16px; bottom:16px; z-index:81; display:none; align-items:center; gap:10px;
+             border:4px solid #fff; border-radius:999px; padding:10px 22px 10px 26px; cursor:pointer; white-space:nowrap; max-width:40vw;
+             background:var(--yellow); color:#1d2433; font-family:var(--font); font-size:clamp(18px, 3vh, 30px); font-weight:700;
+             box-shadow:0 6px 20px rgba(0,0,0,.35); }
+  .nextact span { overflow:hidden; text-overflow:ellipsis; }
+  .nextact svg { width:1.1em; height:1.1em; flex:0 0 auto; }
+  body.viewing.hasnext .nextact { display:flex; }
+  body.guideopen .nextact { bottom:calc(30px + clamp(72px, 12vh, 110px)); }
+  body.drawing .nextact, body.kbdopen .nextact, body.pracmode .nextact, body.editing .nextact { display:none !important; }
   .gnav button { width:clamp(72px, 12vh, 110px); height:clamp(72px, 12vh, 110px); border-radius:50%; cursor:pointer;
                  border:4px solid #fff; background:var(--accent); color:var(--onaccent); box-shadow:0 6px 20px rgba(0,0,0,.35);
                  display:flex; align-items:center; justify-content:center; padding:0; }
@@ -260,6 +270,7 @@
     .topbar { order:-2; } .plan { order:-1; }
     .guide { overflow:auto; padding-bottom:110px; }
     .gnav { bottom:96px; } .gnav button { width:60px; height:60px; }
+    .nextact { bottom:96px; max-width:70vw; } body.guideopen .nextact { bottom:170px; }
     body.guideopen .guide { padding-bottom:180px; }
     .gwall { flex:none; align-content:flex-start; }
     .gstep { width:100%; }
@@ -342,6 +353,7 @@
   </div>
 </div>
 
+<button class="nextact" id="nextAct" aria-label="Next activity">Next: <span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <div class="gnav" id="gnav">
   <button class="back" id="gBack2" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button id="gNext2" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -502,6 +514,31 @@
     else if (el.tagName === 'A') { el.href = presentUrl(it.url); el.target = '_blank'; el.rel = 'noopener'; }
     else el.onclick = () => window.open(presentUrl(it.url), '_blank', 'noopener');
   }
+  // Next activity: when something was opened from the plan, a button jumps to the next plan item.
+  let planPos = null;
+  function nextItem() {
+    if (!planPos) return null;
+    for (let k = planPos.n + 1; k < planPos.items.length; k++) {
+      const it = planPos.items[k];
+      const ok = it.type === 'guide' ? !!findGuide(it.guide) : !!(it.url && it.url.trim());
+      if (ok) return { it, k };
+    }
+    return null;
+  }
+  function updNext() {
+    const nx = nextItem();
+    document.body.classList.toggle('hasnext', !!nx);
+    if (nx) $('nextAct').querySelector('span').textContent = nx.it.label;
+  }
+  function goNext() {
+    const nx = nextItem(); if (!nx) return;
+    planPos = { items: planPos.items, n: nx.k };
+    const it = nx.it;
+    if (it.type === 'link') { window.open(presentUrl(it.url), '_blank', 'noopener'); updNext(); return; }
+    const keep = planPos; closeSteps(); planPos = keep;
+    if (it.type === 'guide') openGuide(it.guide); else openSteps(it.url);
+    updNext();
+  }
   function renderPlan(i) {
     const p = plans[i] || plans[0];
     $('planTitle').textContent = i === curIdx ? 'This week' : weekLabel(p);
@@ -518,6 +555,7 @@
       el.querySelector('.lbl').textContent = it.label;
       el.querySelector('.kind').textContent = !has ? (isGuide ? 'Guide missing' : 'Link needed') : '';
       wireItem(el, it, has);
+      el.addEventListener('click', () => { planPos = { items: p.items, n }; setTimeout(updNext, 0); }, true);
       li.appendChild(el); ol.appendChild(li);
     });
     requestAnimationFrame(fitPlan);
@@ -690,6 +728,7 @@
   $('gNext').onclick = () => gGo(gCur + 1);
   $('gNext2').onclick = () => gGo(gCur + 1);
   $('gBack2').onclick = () => gGo(gCur - 1);
+  $('nextAct').onclick = goNext;
   // body.guideopen / body.editing drive the bottom arrows; disable at the ends
   new MutationObserver(() => {
     const open = $('guide').classList.contains('show');
@@ -716,7 +755,7 @@
       b.innerHTML = '<span></span><small></small>';
       b.querySelector('span').textContent = g.title || g.id;
       b.querySelector('small').textContent = g.date ? new Date(g.date + 'T12:00').toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }) : '';
-      b.onclick = () => openGuide(g.id);
+      b.onclick = () => { planPos = null; openGuide(g.id); updNext(); };
       li.appendChild(b); ul.appendChild(li);
     });
     // Every other page or link used in any week, newest week first, no repeats.
@@ -732,6 +771,7 @@
       b.querySelector('span').textContent = it.label;
       b.querySelector('small').textContent = it.type === 'link' ? 'Opens tab' : 'Steps';
       wireItem(b, it, true);
+      b.addEventListener('click', () => { planPos = null; setTimeout(updNext, 0); }, true);
       b.addEventListener('click', () => $('archive').classList.remove('show'));
       li.appendChild(b); ul.appendChild(li);
     });
