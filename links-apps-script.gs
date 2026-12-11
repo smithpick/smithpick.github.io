@@ -267,10 +267,26 @@ function arcade_(clsParam) {
 function arcPush_(word) {
   const w = ARC_WORDS.filter(x => x.toLowerCase() === String(word || '').toLowerCase())[0];
   if (!w) return { error: 'bad' };
+  // 1) Submit the Control Form as you (it may only accept signed-in PLSD users).
+  //    The form is found through the Control Sheet it feeds, so no extra ID is needed.
+  try {
+    const url = SpreadsheetApp.openById(ARC_CONTROL).getFormUrl();
+    if (url) {
+      const form = FormApp.openByUrl(url);
+      const item = form.getItems().filter(it => it.getType() === FormApp.ItemType.MULTIPLE_CHOICE)[0];
+      if (item) {
+        const mc = item.asMultipleChoiceItem();
+        if (!mc.getChoices().some(c => c.getValue() === w)) return { error: 'form', why: 'not a choice' };
+        form.createResponse().withItemResponse(mc.createResponse(w)).submit();
+        return { ok: true, word: w, via: 'form' };
+      }
+    }
+  } catch (e) { /* fall through to the plain post */ }
+  // 2) Plain post, like the game's push bar. A sign-in redirect means it did not land.
   if (!ARC_CTL_FORM || !ARC_CTL_ENTRY) return { error: 'notset' };
   const r = UrlFetchApp.fetch('https://docs.google.com/forms/d/e/' + ARC_CTL_FORM + '/formResponse', {
     method: 'post', contentType: 'application/x-www-form-urlencoded',
-    payload: ARC_CTL_ENTRY + '=' + encodeURIComponent(w), muteHttpExceptions: true, followRedirects: true });
+    payload: ARC_CTL_ENTRY + '=' + encodeURIComponent(w), muteHttpExceptions: true, followRedirects: false });
   const code = r.getResponseCode();
-  return code < 300 ? { ok: true, word: w } : { error: 'form', code: code };
+  return code === 200 ? { ok: true, word: w, via: 'post' } : { error: 'form', code: code };
 }

@@ -173,9 +173,14 @@ document.querySelectorAll('.pb').forEach(b => b.onclick = () => {
   if (w === 'Warm-up' && data && data.ctl.word.toLowerCase() === 'warm-up' && !confirm('Warm-up is already on. Send it again? Everyone restarts.')) return;
   sending = w; drawPush();
   call({ action:'push', word:w }).then(d => {
-    if (d.error === 'form') { sending = ''; drawPush(); showErr(w + ' did not send. Is it a choice on the Control Form?'); return; }
-    if (d.error) { sending = ''; drawPush(); showErr('Push is not set up yet.'); return; }
-    showErr(''); setTimeout(load, 1200); setTimeout(load, 3000);
+    if (!d.ok) {
+      sending = ''; drawPush();
+      showErr(d.error === 'form' ? (d.why ? w + ' is not a choice on the Control Form yet.' : w + ' did not send. The Control Form did not take it.')
+            : d.error === 'notset' ? 'Push is not set up yet.' : 'Push did not send. Is the web app on the newest version?');
+      return;
+    }
+    showErr(''); setTimeout(load, 1200); setTimeout(load, 3000); setTimeout(load, 6000);
+    setTimeout(() => { if (sending === w) { sending = ''; drawPush(); showErr(w + ' sent, but kids are not showing it yet. Tap it again if needed.'); } }, 15000);
   }).catch(() => { sending = ''; drawPush(); });
 });
 
