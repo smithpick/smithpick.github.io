@@ -15,6 +15,9 @@
 //
 // Editing links by hand: open the sheet. Column A = name, B = link, C = group (optional).
 //
+// TYPING ARCADE (board's Typing Arcade tile): set the five ARC_ IDs below in your copy, then deploy a new
+// version the same way. Google will ask to allow "connect to an external service" (that is the push).
+//
 // TODAY (board's plan card): reads ONLY Weeks, Plan, MD Plan and Config from the gradebook.
 // It never reads the roster or behavior data, never writes to the gradebook, and only sends
 // activity names, links, class times, teacher names and teams.
@@ -24,6 +27,15 @@
 // A Plan row can open a board guide: put  guide: <guide id>  in its Notes, e.g. guide: 2026-11-16-name-typing
 
 const GRADEBOOK_ID = '';   // <- paste the gradebook spreadsheet ID here
+
+// TYPING ARCADE dashboard (board's Typing Arcade tile). Reads the arcade's Sheets, never writes to them.
+// The only write is a push: one Control Form answer, the same thing the game's teacher push bar sends.
+// Paste the IDs in YOUR copy only. Never put them in the public board repo.
+const ARC_PICKER    = '';   // <- Picker Sheet ID
+const ARC_CHECK     = '';   // <- check-in response Sheet ID
+const ARC_CONTROL   = '';   // <- Control Sheet ID
+const ARC_CTL_FORM  = '';   // <- Control Form ID (starts 1FAIpQL)
+const ARC_CTL_ENTRY = '';   // <- Control Form entry, like entry.123456
 
 function setup() {
   const PIN = '1234';   // <- change this, then Run setup
@@ -47,6 +59,8 @@ function doGet(e) {
   const pin = PropertiesService.getScriptProperties().getProperty('PIN');
   if (!pin || String(p.pin) !== pin) return out_({ error: 'pin' });
   if (p.action === 'today') return out_(today_(p.date));
+  if (p.action === 'arcade') return out_(arcade_(p.cls));
+  if (p.action === 'push') return out_(arcPush_(p.word));
   const sh = sheet_();
   if (p.action === 'add') {
     const name = String(p.name || '').trim().slice(0, 120), url = String(p.url || '').trim().slice(0, 2000);
@@ -166,4 +180,97 @@ function today_(dateParam) {
     return { block: b.block, time: b.time, teacher: b.teacher, team: b.team, activities: acts };
   });
   return res;
+}
+
+// ---------------- TYPING ARCADE: teacher dashboard ----------------
+// Sends the board only: class label, teacher, star totals, Super Typer first names,
+// and for the class on screen each kid's name as the Picker shows it (First L) with stars and flags.
+
+const ARC_WORDS = ['Stop', 'Warm-up', 'Letters', 'Words', 'Keys', 'Scores', 'Choice'];
+
+// Must match the game exactly (FNV-1a).
+function arcCode_(n) {
+  let h = 2166136261; const s = String(n).toLowerCase();
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h.toString(36);
+}
+
+function arcRows_(ss, name) {
+  const sh = ss.getSheetByName(name);
+  return sh ? sh.getDataRange().getValues().slice(1) : [];
+}
+
+function arcade_(clsParam) {
+  if (!ARC_PICKER || !ARC_CHECK || !ARC_CONTROL) return { error: 'notset' };
+  const tz = 'America/New_York', now = Date.now(), d = new Date(now);
+  const day = Utilities.formatDate(d, tz, 'EEEE');
+  const mins = Number(Utilities.formatDate(d, tz, 'H')) * 60 + Number(Utilities.formatDate(d, tz, 'm'));
+
+  const pk = SpreadsheetApp.openById(ARC_PICKER);
+  const pick = arcRows_(pk, 'Picker').filter(r => r[0] && r[3])
+    .map(r => ({ day: String(r[0]), from: +r[1], to: +r[2], names: String(r[3]).split('|').filter(String) }));
+  const board = arcRows_(pk, 'Board').filter(r => r[0] && r[0] !== 'Label')
+    .map(r => ({ label: String(r[0]), teacher: String(r[1]), day: String(r[2]), from: +r[3], to: +r[4],
+                 thisWeek: +r[5] || 0, lastWeek: +r[6] || 0, sup: String(r[7] || '').split('|').filter(String).slice(0, 3),
+                 mode: String(r[8] || ''), kids: +r[9] || 0 }));
+
+  // Class on the schedule now (later class wins in the overlap), else the last class with stars.
+  let cur = -1;
+  board.forEach((b, i) => { if (b.day === day && b.from <= mins && mins <= b.to && (cur < 0 || b.from >= board[cur].from)) cur = i; });
+  const isNow = cur >= 0;
+  if (cur < 0) { board.forEach((b, i) => { if (b.thisWeek > 0) cur = i; }); if (cur < 0) cur = 0; }
+  let idx = parseInt(clsParam, 10);
+  if (isNaN(idx) || idx < 0 || idx >= board.length) idx = cur;
+
+  // Class race: stars per kid this week.
+  const race = board.map((b, i) => ({ i: i, v: b.kids > 0 ? b.thisWeek / b.kids : 0 })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  const rank = race.findIndex(x => x.i === idx) + 1;
+
+  const ctlV = SpreadsheetApp.openById(ARC_CONTROL).getSheetByName('Control').getRange('B1:C1').getValues()[0];
+  const res = { now: now, isNow: isNow && idx === cur, cls: idx, count: board.length,
+                ctl: { word: String(ctlV[0] || ''), t: +ctlV[1] || 0 }, board: null, live: [] };
+  if (!board.length) return res;
+  const b = board[idx];
+  res.board = { label: b.label, teacher: b.teacher, day: b.day, from: b.from, to: b.to, thisWeek: b.thisWeek,
+                lastWeek: b.lastWeek, sup: b.sup, mode: b.mode, rank: rank, of: race.length };
+
+  // That class's names: the Picker row on the same day that overlaps it most.
+  let best = null, bestO = 0;
+  pick.forEach(p => { if (p.day !== b.day) return; const o = Math.min(p.to, b.to) - Math.max(p.from, b.from); if (o > bestO) { bestO = o; best = p; } });
+  if (!best) return res;
+
+  // Latest 250 check-ins.
+  const ck = SpreadsheetApp.openById(ARC_CHECK).getSheetByName('Form Responses 1');
+  const last = ck.getLastRow(), n = Math.min(250, last - 1);
+  const rows = n > 0 ? ck.getRange(last - n + 1, 2, n, 1).getValues() : [];
+  const byCode = {};
+  rows.forEach(r => {
+    const a = String(r[0] || '').split('|'); if (a.length < 8) return;
+    const x = { code: a[0], dev: a[1], stars: +a[2] || 0, part: a[3], wrong: +a[4] || 0, presses: +a[5] || 0, late: +a[6] || 0, t: +a[7] || 0 };
+    if (now - x.t >= 45 * 60000) return;
+    (byCode[x.code] = byCode[x.code] || []).push(x);
+  });
+
+  res.live = best.names.map(nm => {
+    const rs = (byCode[arcCode_(nm)] || []).sort((p, q) => q.t - p.t), r = rs[0];
+    if (!r) return { n: nm, st: 'off' };
+    const span = {};
+    rs.forEach(x => { const s = span[x.dev] = span[x.dev] || { a: x.t, b: x.t }; s.a = Math.min(s.a, x.t); s.b = Math.max(s.b, x.t); });
+    const live = Object.keys(span).filter(k => now - span[k].b < 120000);
+    const dup = live.some(k => live.some(k2 => k2 !== k && span[k2].b > span[k].a + 1000 && span[k].b > span[k2].a + 1000));
+    return { n: nm, st: now - r.t > 120000 ? 'idle' : 'on', s: r.stars, part: r.part,
+             mash: r.presses >= 20 && r.wrong * 2 > r.presses, late: r.late > 60, dup: dup };
+  });
+  return res;
+}
+
+function arcPush_(word) {
+  const w = ARC_WORDS.filter(x => x.toLowerCase() === String(word || '').toLowerCase())[0];
+  if (!w) return { error: 'bad' };
+  if (!ARC_CTL_FORM || !ARC_CTL_ENTRY) return { error: 'notset' };
+  const r = UrlFetchApp.fetch('https://docs.google.com/forms/d/e/' + ARC_CTL_FORM + '/formResponse', {
+    method: 'post', contentType: 'application/x-www-form-urlencoded',
+    payload: ARC_CTL_ENTRY + '=' + encodeURIComponent(w), muteHttpExceptions: true, followRedirects: true });
+  const code = r.getResponseCode();
+  return code < 300 ? { ok: true, word: w } : { error: 'form', code: code };
 }

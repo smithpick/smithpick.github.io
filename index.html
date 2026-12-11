@@ -86,6 +86,8 @@
   .tabout { position:fixed; right:16px; bottom:16px; z-index:81; display:none; text-decoration:none; font-size:clamp(16px, 2.4vh, 22px); opacity:.85; }
   body.viewing.framed .tabout { display:block; }
   body.drawing .tabout, body.kbdopen .tabout { display:none !important; }
+  /* Typing Arcade dashboard: its push bar runs along the bottom, so only Home stays */
+  body.dashopen .drawtoggle, body.dashopen .kbdtoggle { display:none !important; }
   /* keep the arcade's own teacher push bar (46px, bottom) clear */
   body.framed .homebtn, body.framed .drawtoggle, body.framed .kbdtoggle, body.framed .tabout { bottom:62px; }
   .showv img { max-width:92vw; max-height:72vh; border-radius:18px; box-shadow:0 10px 40px rgba(0,0,0,.4); }
@@ -688,7 +690,7 @@
   function closeSteps() {
     if ($('kbd').classList.contains('show')) setKbd(false);
     document.body.classList.remove('pracmode'); viewer.classList.remove('over');
-    viewer.classList.remove('show'); $('guide').classList.remove('show'); $('showv').classList.remove('show'); document.body.classList.remove('viewing', 'framed'); frame.src = 'about:blank';
+    viewer.classList.remove('show'); $('guide').classList.remove('show'); $('showv').classList.remove('show'); document.body.classList.remove('viewing', 'framed', 'dashopen'); frame.src = 'about:blank';
     clearInk(); setDraw(false);
   }
   $('closeView').onclick = closeSteps;
@@ -958,6 +960,7 @@
       if (t.type === 'guide') openGuide(t.guide);
       else if (t.type === 'link') window.open(presentUrl(t.url), '_blank', 'noopener');
       else if (t.type === 'keyboard') setKbd(true);
+      else if (t.type === 'dash') { openSteps(t.url); document.body.classList.add('dashopen'); }
       else if (t.type === 'frame') { openSteps(t.url); $('tabOut').href = t.url; document.body.classList.add('framed'); }
       else showThing(t);
     };
