@@ -180,7 +180,7 @@ document.querySelectorAll('.pb').forEach(b => b.onclick = () => {
       return;
     }
     showErr(''); setTimeout(load, 1200); setTimeout(load, 3000); setTimeout(load, 6000);
-    setTimeout(() => { if (sending === w) { sending = ''; drawPush(); showErr(w + ' sent, but kids are not showing it yet. Tap it again if needed.'); } }, 15000);
+    setTimeout(() => { if (sending === w) { sending = ''; drawPush(); showErr(w + ' sent. Waiting for the Control Sheet to catch up.'); } }, 20000);
   }).catch(() => { sending = ''; drawPush(); });
 });
 
