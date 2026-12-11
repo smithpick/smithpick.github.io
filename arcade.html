@@ -104,7 +104,7 @@ const store = {   // same keys as the board, so the Links PIN works here too
 };
 const WORDS = ['Stop', 'Warm-up', 'Letters', 'Words', 'Keys', 'Scores', 'Choice'];
 const ICON = { 'Stop':'✋ ', 'Scores':'⭐ ' };
-const PART = { letters:'a b c', words:'cat', keys:'↵', done:'✅ done', stop:'✋', name:'starting', play:'playing' };
+const PART = { letters:'a b c', words:'cat', keys:'↵', done:'✅ done', stop:'✋', name:'starting', play:'playing', choice:'\u{1F3AE} choice' };
 let cls = null, data = null, busy = false, sending = '', pollT = null;
 
 function esc(t) { return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
