@@ -65,7 +65,7 @@
 
 ## Open items
 - Class chips: waiting on him to paste the updated links-apps-script.gs, set GRADEBOOK_ID, and deploy a new version. Not confirmed on the real board yet.
-- Typing Arcade dashboard: built Dec 11 (Sites refused to load inside the board, so he asked for a dashboard instead of hosting the game). Waiting on him to paste the updated links-apps-script.gs, fill the five ARC_ IDs (and GRADEBOOK_ID), deploy a new version, approve the external-service permission. Then test on the board: data shows, a push reaches kids. If UrlFetchApp pushes fail (form restricted to PLSD sign-in), push needs another route.
+- Typing Arcade dashboard: WORKING Dec 11 (Links script Version 5, data + Letters push confirmed at 3:42 PM). Push goes through FormApp as him; authorizeArcade() was run once to grant Forms. Still to see in a real class: Live during class time, a kid following a dashboard push. Choice push needs Choice added to the Control Form.
 - Headphones tiles: placeholder emoji until he sends a photo of the class headphones.
 - Sub access: he can't share his Newline password. Check whether the board's built-in browser works without login; if so bookmark the site. Phone + QR is the fallback.
 - After the move: confirm Pages serves at smithpick.github.io, regenerate sub-qr.svg and sub-note.pdf with that URL, update README links.
