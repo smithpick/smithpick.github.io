@@ -75,6 +75,7 @@
   .app:active { transform:scale(.97); }
   .app .ic { width:min(13vh, 72%); height:auto; aspect-ratio:1; border-radius:22%; display:grid; place-items:center; object-fit:cover; background:#fff; flex:0 1 auto; }
   .app img.ic.shot { border-radius:14px; border:3px solid #fff; }
+  .app .ic.bare { background:none; border-radius:0; }
   .app .ic.emo { font-size:min(9vh, 5vw); }
   .app .ic svg { width:78%; }
   /* full-screen picture or sign */
@@ -941,7 +942,7 @@
     const b = document.createElement('button'); b.className = 'app';
     let ic;
     if (t.type === 'keyboard') { ic = document.createElement('div'); ic.className = 'ic'; ic.innerHTML = KBD_SVG; }
-    else if (t.icon) { ic = document.createElement('img'); ic.className = 'ic' + (/\.jpg$/.test(t.icon) ? ' shot' : ''); ic.src = t.icon; ic.alt = ''; }
+    else if (t.icon) { ic = document.createElement('img'); ic.className = 'ic' + (t.bare ? ' bare' : (/\.jpg$/.test(t.icon) ? ' shot' : '')); ic.src = t.icon; ic.alt = ''; }
     else { ic = document.createElement('div'); ic.className = 'ic emo'; ic.style.background = t.color || '#fff'; ic.textContent = t.emoji || ''; }
     const l = document.createElement('span'); l.textContent = t.label;
     b.append(ic, l);
