@@ -290,3 +290,12 @@ function arcPush_(word) {
   const code = r.getResponseCode();
   return code === 200 ? { ok: true, word: w, via: 'post' } : { error: 'form', code: code };
 }
+
+// Run this ONCE from the editor (pick authorizeArcade in the function menu, click Run, Allow)
+// so the web app may use Google Forms for the push. It only reads; it sends nothing.
+function authorizeArcade() {
+  const url = SpreadsheetApp.openById(ARC_CONTROL).getFormUrl();
+  Logger.log('Control Form: ' + FormApp.openByUrl(url).getTitle());
+  UrlFetchApp.fetch('https://www.google.com', { muteHttpExceptions: true });
+  Logger.log('OK. Push can use the form now.');
+}
