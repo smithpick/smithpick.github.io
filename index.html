@@ -82,6 +82,12 @@
   .showv { position:fixed; inset:0; z-index:50; display:none; flex-direction:column; align-items:center; justify-content:center; gap:3vh;
            padding:3vh 16px 110px; background:var(--bg); background-color:#bfe3fa; }
   .showv.show { display:flex; }
+  /* in-board site (Typing Arcade): fallback if the site won't load inside the board */
+  .tabout { position:fixed; right:16px; bottom:16px; z-index:81; display:none; text-decoration:none; font-size:clamp(16px, 2.4vh, 22px); opacity:.85; }
+  body.viewing.framed .tabout { display:block; }
+  body.drawing .tabout, body.kbdopen .tabout { display:none !important; }
+  /* keep the arcade's own teacher push bar (46px, bottom) clear */
+  body.framed .homebtn, body.framed .drawtoggle, body.framed .kbdtoggle, body.framed .tabout { bottom:62px; }
   .showv img { max-width:92vw; max-height:72vh; border-radius:18px; box-shadow:0 10px 40px rgba(0,0,0,.4); }
   .showv .sign { width:min(52vh, 70vw); aspect-ratio:1; border-radius:22%; display:grid; place-items:center; font-size:min(34vh, 46vw); }
   .showv h2 { margin:0; font-size:min(9vh, 9vw); color:var(--ink); text-align:center; }
@@ -360,7 +366,7 @@
 </div>
 
 <div class="viewer" id="viewer">
-  <iframe id="frame" title="Steps"></iframe>
+  <iframe id="frame" title="Steps" allow="autoplay; fullscreen"></iframe>
 </div>
 <div class="guide" id="guide">
   <header>
@@ -399,6 +405,7 @@
 <button class="tool drawtoggle" id="drawBtn2">Draw</button>
 <button class="tool kbdtoggle" id="kbdBtn2">Keyboard</button>
 <div class="showv" id="showv"></div>
+<a class="tool tabout" id="tabOut" target="_blank" rel="noopener">Open in new tab</a>
 <button class="tool timerclose" id="timerClose">Close timer</button>
 <div class="kbd" id="kbd"><iframe id="kbdFrame" title="Chromebook keyboard"></iframe></div>
 <button class="tool kbdclose" id="kbdClose">Close keyboard</button>
@@ -681,7 +688,7 @@
   function closeSteps() {
     if ($('kbd').classList.contains('show')) setKbd(false);
     document.body.classList.remove('pracmode'); viewer.classList.remove('over');
-    viewer.classList.remove('show'); $('guide').classList.remove('show'); $('showv').classList.remove('show'); document.body.classList.remove('viewing'); frame.src = 'about:blank';
+    viewer.classList.remove('show'); $('guide').classList.remove('show'); $('showv').classList.remove('show'); document.body.classList.remove('viewing', 'framed'); frame.src = 'about:blank';
     clearInk(); setDraw(false);
   }
   $('closeView').onclick = closeSteps;
@@ -951,6 +958,7 @@
       if (t.type === 'guide') openGuide(t.guide);
       else if (t.type === 'link') window.open(presentUrl(t.url), '_blank', 'noopener');
       else if (t.type === 'keyboard') setKbd(true);
+      else if (t.type === 'frame') { openSteps(t.url); $('tabOut').href = t.url; document.body.classList.add('framed'); }
       else showThing(t);
     };
     $('apps').appendChild(b);
