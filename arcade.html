@@ -27,7 +27,7 @@ button{font-family:inherit;cursor:pointer}
 .ph{font-family:"Press Start 2P",monospace;font-size:clamp(10px,1.8vh,13px);color:var(--cyan)}
 .cb{display:grid;grid-template-columns:44% 1fr;gap:10px;flex:1;min-height:0}
 .robot{position:relative;min-height:0}.robot svg{position:absolute;inset:0;width:100%;height:100%}
-.big{font-family:"Press Start 2P",monospace;color:var(--neon);font-size:clamp(22px,5.6vh,40px);text-shadow:0 0 16px rgba(255,216,77,.5);white-space:nowrap}
+.big{font-family:"Press Start 2P",monospace;color:var(--neon);font-size:clamp(16px,min(5.6vh,2.6vw),40px);text-shadow:0 0 16px rgba(255,216,77,.5);white-space:nowrap}
 .sub{color:var(--mute);font-size:clamp(14px,2.5vh,18px)}.sub b{color:var(--cyan)}
 .supT{font-size:clamp(12px,2vh,14px);color:#9C86D8;font-weight:700;margin-top:6px}
 .sup{display:flex;flex-wrap:wrap;gap:6px}.sup span{background:var(--neon);color:#241048;border-radius:999px;padding:3px 12px;font-weight:700;font-size:clamp(14px,2.5vh,18px)}
@@ -56,7 +56,7 @@ button{font-family:inherit;cursor:pointer}
 .pin form{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:24px 28px;display:flex;flex-direction:column;gap:12px;align-items:center}
 .pin input{font:700 28px Andika,sans-serif;text-align:center;width:200px;padding:8px;border-radius:12px;border:2px solid var(--line);background:#1a0b38;color:#fff}
 .pin button{background:var(--neon);color:#241048;border:0;border-radius:999px;padding:10px 28px;font-weight:700;font-size:20px}
-@media (max-width:1100px){ .title{display:none} }
+@media (max-width:1100px){ .title{display:none} .lgrid{--lc:3 !important} .main{grid-template-columns:32% 1fr} }
 @media (max-width:820px){
   html,body{overflow:auto}.wrap{height:auto;min-height:100%}
   .top{flex-wrap:wrap}.cls{order:3;flex-basis:100%}
