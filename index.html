@@ -93,6 +93,11 @@
   .showv img { max-width:92vw; max-height:72vh; border-radius:18px; box-shadow:0 10px 40px rgba(0,0,0,.4); }
   .showv .sign { width:min(52vh, 70vw); aspect-ratio:1; border-radius:22%; display:grid; place-items:center; font-size:min(34vh, 46vw); }
   .showv h2 { margin:0; font-size:min(9vh, 9vw); color:var(--ink); text-align:center; }
+  .showv h2.stitle { font-size:min(10vh, 10vw); }
+  .slines { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2vh; }
+  .slines li { display:flex; align-items:center; gap:2vw; font-size:min(6vh, 5.4vw); font-weight:700; color:var(--ink);
+               background:var(--card); border-radius:24px; padding:1.4vh 2.4vw; }
+  .slines li span { font-size:1.2em; }
   .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
   .chip { border:3px solid var(--accent); background:var(--btn); color:var(--accent); font-size:min(2.8vh, 22px); font-weight:700;
           border-radius:999px; padding:4px 14px; cursor:pointer; }
@@ -557,6 +562,7 @@
   function wireItem(el, it, has) {
     if (!has) return;
     if (it.type === 'guide') el.onclick = () => openGuide(it.guide);
+    else if (it.type === 'show') el.onclick = () => showThing(it);
     else if (it.type === 'steps') el.onclick = () => openSteps(it.url);
     else if (el.tagName === 'A') { el.href = presentUrl(it.url); el.target = '_blank'; el.rel = 'noopener'; }
     else el.onclick = () => window.open(presentUrl(it.url), '_blank', 'noopener');
@@ -567,7 +573,7 @@
     if (!planPos) return null;
     for (let k = planPos.n + 1; k < planPos.items.length; k++) {
       const it = planPos.items[k];
-      const ok = it.type === 'guide' ? !!findGuide(it.guide) : !!(it.url && it.url.trim());
+      const ok = it.type === 'guide' ? !!findGuide(it.guide) : it.type === 'show' ? true : !!(it.url && it.url.trim());
       if (ok) return { it, k };
     }
     return null;
@@ -583,7 +589,7 @@
     const it = nx.it;
     if (it.type === 'link') { window.open(presentUrl(it.url), '_blank', 'noopener'); updNext(); return; }
     const keep = planPos; closeSteps(); planPos = keep;
-    if (it.type === 'guide') openGuide(it.guide); else openSteps(it.url);
+    if (it.type === 'guide') openGuide(it.guide); else if (it.type === 'show') showThing(it); else openSteps(it.url);
     updNext();
   }
   function renderPlan(i) {
@@ -593,7 +599,7 @@
     p.items.forEach((it, n) => {
       const li = document.createElement('li');
       const isGuide = it.type === 'guide';
-      const has = isGuide ? !!findGuide(it.guide) : !!(it.url && it.url.trim());
+      const has = isGuide ? !!findGuide(it.guide) : it.type === 'show' ? true : !!(it.url && it.url.trim());
       const el = document.createElement(has && it.type === 'link' ? 'a' : 'button');
       el.className = 'item' + (has ? '' : ' missing');
       el.innerHTML = '<span class="n"></span><span class="lbl"></span><span class="kind"></span>';
@@ -942,6 +948,12 @@
     '<rect x="12" y="21" width="24" height="5" rx="1"/></g></svg>';
   function showThing(t) {
     const v = $('showv'); v.innerHTML = '';
+    if (t.lines) {   // a slide: big title + short lines, each with an emoji
+      const h = document.createElement('h2'); h.className = 'stitle'; h.textContent = t.title || t.label; v.appendChild(h);
+      const ul = document.createElement('ul'); ul.className = 'slines';
+      t.lines.forEach(([e, txt]) => { const li = document.createElement('li'); const sp = document.createElement('span'); sp.textContent = e; li.append(sp, document.createTextNode(txt)); ul.appendChild(li); });
+      v.appendChild(ul); v.classList.add('show'); document.body.classList.add('viewing'); return;
+    }
     if (t.img) { const im = document.createElement('img'); im.src = t.img; im.alt = t.say || t.label; v.appendChild(im); }
     else { const d = document.createElement('div'); d.className = 'sign'; d.style.background = t.color || '#fff'; d.textContent = t.emoji || ''; v.appendChild(d); }
     const h = document.createElement('h2'); h.textContent = t.say || t.label; v.appendChild(h);

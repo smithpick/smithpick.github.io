@@ -12,6 +12,18 @@
 
 const PLANS = [
   {
+    week: "2026-12-14",
+    items: [
+      { label: "Typing Time", type: "show", title: "Typing Time!", lines: [
+        ["\u{1F3AF}", "Find the right letter."],
+        ["\u{1F422}", "Slow is OK."],
+        ["\u{1F4AA}", "Mistakes are OK. Keep trying!"],
+        ["\u{1F3AE}", "5 minutes of typing, then games!"]
+      ] },
+      { label: "Typing Arcade", type: "guide", guide: "2026-12-14-typing-arcade", icon: "icons/typingarcade.png" }
+    ]
+  },
+  {
     week: "2026-12-07",
     items: [
       { label: "Tech Warmup", type: "guide", guide: "2026-12-07-tech-warmup" },

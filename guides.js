@@ -11,6 +11,22 @@
 
 const GUIDES = [
   {
+    id: "2026-12-14-typing-arcade",
+    title: "Typing Arcade",
+    date: "2026-12-14",
+    steps: [
+      { img: "guides/classlink.jpg", say: "Open Classlink" },
+      { img: "guides/2026-11-11-taplights/1.jpg", say: "Tap Google Classroom" },
+      { img: "guides/2026-11-11-taplights/2.jpg", say: "Tap Technology" },
+      { img: "guides/2026-12-14-typing-arcade/1.jpg", say: "Tap the game link" },
+      { img: "guides/2026-12-14-typing-arcade/2.jpg", say: "Tap your name" },
+      { img: "guides/2026-12-14-typing-arcade/3.jpg", say: "Type your name" },
+      { img: "guides/2026-12-14-typing-arcade/4.jpg", say: "Stop. Eyes on Mr. Smith" },
+      { img: "guides/2026-12-14-typing-arcade/5.jpg", say: "Press the letter you see" },
+      { img: "guides/2026-12-14-typing-arcade/6.jpg", say: "Pick a game" }
+    ]
+  },
+  {
     id: "2026-12-10-classroom",
     title: "How to open Classroom",
     date: "2026-12-10",
