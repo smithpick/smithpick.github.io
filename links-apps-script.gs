@@ -61,6 +61,7 @@ function doGet(e) {
   if (p.action === 'today') return out_(today_(p.date));
   if (p.action === 'arcade') return out_(arcade_(p.cls));
   if (p.action === 'push') return out_(arcPush_(p.word));
+  if (p.action === 'lap') return out_(arcLap_(p.name, p.mode));
   const sh = sheet_();
   if (p.action === 'add') {
     const name = String(p.name || '').trim().slice(0, 120), url = String(p.url || '').trim().slice(0, 2000);
@@ -243,23 +244,26 @@ function arcade_(clsParam) {
   const ck = SpreadsheetApp.openById(ARC_CHECK).getSheetByName('Form Responses 1');
   const last = ck.getLastRow(), n = Math.min(250, last - 1);
   const rows = n > 0 ? ck.getRange(last - n + 1, 2, n, 1).getValues() : [];
-  const byCode = {};
+  const byCode = {}, teach = {};
   rows.forEach(r => {
     const a = String(r[0] || '').split('|'); if (a.length < 8) return;
     const x = { code: a[0], dev: a[1], stars: +a[2] || 0, part: a[3], wrong: +a[4] || 0, presses: +a[5] || 0, late: +a[6] || 0, t: +a[7] || 0 };
     if (now - x.t >= 45 * 60000) return;
+    // v15: teacher command rows (dev 'teacher', part 'lap' or 'free') are never kid data.
+    if (x.dev === 'teacher') { if (!teach[x.code] || x.t > teach[x.code].t) teach[x.code] = x; return; }
     (byCode[x.code] = byCode[x.code] || []).push(x);
   });
 
   res.live = best.names.map(nm => {
-    const rs = (byCode[arcCode_(nm)] || []).sort((p, q) => q.t - p.t), r = rs[0];
-    if (!r) return { n: nm, st: 'off' };
+    const code = arcCode_(nm), rs = (byCode[code] || []).sort((p, q) => q.t - p.t), r = rs[0];
+    const lap = !!(teach[code] && teach[code].part === 'lap');
+    if (!r) return { n: nm, st: 'off', lap: lap };
     const span = {};
     rs.forEach(x => { const s = span[x.dev] = span[x.dev] || { a: x.t, b: x.t }; s.a = Math.min(s.a, x.t); s.b = Math.max(s.b, x.t); });
     const live = Object.keys(span).filter(k => now - span[k].b < 120000);
     const dup = live.some(k => live.some(k2 => k2 !== k && span[k2].b > span[k].a + 1000 && span[k].b > span[k2].a + 1000));
     return { n: nm, st: now - r.t > 120000 ? 'idle' : 'on', s: r.stars, part: r.part,
-             mash: r.presses >= 20 && r.wrong * 2 > r.presses, late: r.late > 60, dup: dup };
+             mash: r.presses >= 20 && r.wrong * 2 > r.presses, late: r.late > 60, dup: dup, lap: lap };
   });
   return res;
 }
@@ -289,6 +293,29 @@ function arcPush_(word) {
     payload: ARC_CTL_ENTRY + '=' + encodeURIComponent(w), muteHttpExceptions: true, followRedirects: false });
   const code = r.getResponseCode();
   return code === 200 ? { ok: true, word: w, via: 'post' } : { error: 'form', code: code };
+}
+
+// v15 Practice Lap: send one kid to the Practice Lap (mode 'lap') or let them go (mode 'free').
+// Writes one teacher row to the Check-in Form, the same row the game's own teacher screen sends:
+//   <nameCode>|teacher|0|lap|0|0|0|<epoch ms>|0|0|0|0|0
+// The name must be on a Picker class list. Only the scrambled code is written, never the name.
+function arcLap_(name, mode) {
+  const m = String(mode || '').toLowerCase();
+  if (m !== 'lap' && m !== 'free') return { error: 'bad' };
+  if (!ARC_PICKER || !ARC_CHECK) return { error: 'notset' };
+  const nm = String(name || '');
+  const known = arcRows_(SpreadsheetApp.openById(ARC_PICKER), 'Picker')
+    .some(r => String(r[3] || '').split('|').indexOf(nm) >= 0);
+  if (!known) return { error: 'bad' };
+  const val = [arcCode_(nm), 'teacher', 0, m, 0, 0, 0, Date.now(), 0, 0, 0, 0, 0].join('|');
+  try {
+    const url = SpreadsheetApp.openById(ARC_CHECK).getFormUrl();
+    const form = FormApp.openByUrl(url);
+    const item = form.getItems().filter(it => it.getType() === FormApp.ItemType.TEXT || it.getType() === FormApp.ItemType.PARAGRAPH_TEXT)[0];
+    const ir = item.getType() === FormApp.ItemType.TEXT ? item.asTextItem().createResponse(val) : item.asParagraphTextItem().createResponse(val);
+    form.createResponse().withItemResponse(ir).submit();
+    return { ok: true, mode: m };
+  } catch (e) { return { error: 'form' }; }
 }
 
 // Run this ONCE from the editor (pick authorizeArcade in the function menu, click Run, Allow)

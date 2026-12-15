@@ -36,7 +36,7 @@ button{font-family:inherit;cursor:pointer}
 .lv .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv .s{color:var(--neon);font-weight:700}
 .lv .p{color:var(--mute);font-size:.88em}.lv .b{text-align:right;white-space:nowrap}
 .lv b,.legend b{border-radius:6px;padding:0 6px;font-size:.78em;margin-left:3px}
-.bx{background:#D9472B;color:#fff}.bm{background:#F59E0B;color:#14213D}.bl{background:#5B8CFF;color:#fff}
+.bx{background:#D9472B;color:#fff}.bf{background:#fff;color:#241048}.lv{cursor:pointer}.bm{background:#F59E0B;color:#14213D}.bl{background:#5B8CFF;color:#fff}
 .lv.off{opacity:.35}.lv.idle{opacity:.6}.lv.dup{outline:3px solid #D9472B}
 .legend{color:var(--mute);font-size:clamp(11px,2vh,14px)}
 .msg{color:var(--mute);font-size:clamp(16px,3vh,22px);padding:10px}
@@ -86,7 +86,7 @@ button{font-family:inherit;cursor:pointer}
     </div>
     <div class="panel"><div class="ph" id="liveT">LIVE</div>
       <div class="lgrid" id="live"></div>
-      <div class="legend"><b class="bx">&#x274C; 2</b> two Chromebooks &nbsp; <b class="bm">!</b> lots of misses &nbsp; <b class="bl">late</b> joined late &nbsp; faded = not in</div>
+      <div class="legend"><b class="bx">&#x274C; 2</b> two Chromebooks &nbsp; <b class="bm">!</b> lots of misses &nbsp; <b class="bl">late</b> joined late &nbsp; faded = not in &nbsp; <b class="bf">&#x1F3C1; sent</b> Practice Lap (tap a kid)</div>
     </div>
   </div>
   <div class="push"><span class="pl">Kids now:<b id="kidsNow">...</b></span><div id="pushBtns" style="display:contents"></div></div>
@@ -104,7 +104,7 @@ const store = {   // same keys as the board, so the Links PIN works here too
 };
 const WORDS = ['Stop', 'Warm-up', 'Letters', 'Words', 'Keys', 'Scores', 'Choice'];
 const ICON = { 'Stop':'✋ ', 'Scores':'⭐ ' };
-const PART = { letters:'a b c', words:'cat', keys:'↵', done:'✅ done', stop:'✋', name:'starting', play:'playing', choice:'\u{1F3AE} choice' };
+const PART = { letters:'a b c', words:'cat', keys:'↵', done:'✅ done', stop:'✋', name:'starting', play:'playing', choice:'\u{1F3AE} choice', lap:'\u{1F3C1} Practice Lap' };
 let cls = null, data = null, busy = false, sending = '', pollT = null;
 
 function esc(t) { return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -152,10 +152,22 @@ function draw() {
   $('live').innerHTML = L.length ? L.map(k => {
     let c = 'lv ' + k.st, badges = '';
     if (k.st !== 'off') { if (k.dup) { c += ' dup'; badges += '<b class="bx">❌ 2</b>'; } if (k.mash) badges += '<b class="bm">!</b>'; if (k.late) badges += '<b class="bl">late</b>'; }
-    return `<div class="${c}"><span class="n">${esc(k.n)}</span><span class="s">${k.st === 'off' ? '' : '⭐ ' + k.s}</span><span class="p">${k.st === 'off' ? 'not in' : esc(PART[k.part] || k.part || '')}</span><span class="b">${badges}</span></div>`;
+    if (k.lap) badges += '<b class="bf">\u{1F3C1} sent</b>';
+    return `<div class="${c}" data-n="${esc(k.n)}" data-lap="${k.lap ? 1 : 0}"><span class="n">${esc(k.n)}</span><span class="s">${k.st === 'off' ? '' : '⭐ ' + k.s}</span><span class="p">${k.st === 'off' ? 'not in' : esc(PART[k.part] || k.part || '')}</span><span class="b">${badges}</span></div>`;
   }).join('') : '<div class="msg">No class list for this class.</div>';
   drawPush();
 }
+
+// Tap a kid's card: send them to the Practice Lap, or let them go if already sent (v15).
+$('live').addEventListener('click', e => {
+  const card = e.target.closest('.lv'); if (!card) return;
+  const n = card.dataset.n, on = card.dataset.lap === '1';
+  if (!confirm(on ? 'Let ' + n + ' go from the Practice Lap?' : 'Send ' + n + ' to the Practice Lap?')) return;
+  call({ action:'lap', name:n, mode: on ? 'free' : 'lap' }).then(d => {
+    if (!d.ok) { showErr(d.error === 'notset' ? 'Practice Lap is not set up yet.' : d.error === 'form' ? 'Practice Lap did not send.' : 'Practice Lap did not send. Is the web app on the newest version?'); return; }
+    showErr(''); setTimeout(load, 1500); setTimeout(load, 4000);
+  }).catch(() => {});
+});
 
 function drawPush() {
   const w = data ? data.ctl.word.toLowerCase() : '';
