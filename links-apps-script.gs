@@ -258,9 +258,15 @@ function arcade_(clsParam) {
     const code = arcCode_(nm), rs = (byCode[code] || []).sort((p, q) => q.t - p.t), r = rs[0];
     const lap = !!(teach[code] && teach[code].part === 'lap');
     if (!r) return { n: nm, st: 'off', lap: lap };
-    const span = {};
-    rs.forEach(x => { const s = span[x.dev] = span[x.dev] || { a: x.t, b: x.t }; s.a = Math.min(s.a, x.t); s.b = Math.max(s.b, x.t); });
-    const live = Object.keys(span).filter(k => now - span[k].b < 120000);
+    // v17 two-Chromebook rule: a device is on only if its LATEST row is under 2 min old and not 'away'.
+    // Spans (first..last) come from non-away rows only.
+    const latest = {}, span = {};
+    rs.forEach(x => {
+      if (!latest[x.dev] || x.t > latest[x.dev].t) latest[x.dev] = x;
+      if (x.part === 'away') return;
+      const s = span[x.dev] = span[x.dev] || { a: x.t, b: x.t }; s.a = Math.min(s.a, x.t); s.b = Math.max(s.b, x.t);
+    });
+    const live = Object.keys(span).filter(k => now - latest[k].t < 120000 && latest[k].part !== 'away');
     const dup = live.some(k => live.some(k2 => k2 !== k && span[k2].b > span[k].a + 1000 && span[k].b > span[k2].a + 1000));
     return { n: nm, st: now - r.t > 120000 ? 'idle' : 'on', s: r.stars, part: r.part,
              mash: r.presses >= 20 && r.wrong * 2 > r.presses, late: r.late > 60, dup: dup, lap: lap };
