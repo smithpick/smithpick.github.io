@@ -256,8 +256,8 @@ function arcade_(clsParam) {
 
   res.live = best.names.map(nm => {
     const code = arcCode_(nm), rs = (byCode[code] || []).sort((p, q) => q.t - p.t), r = rs[0];
-    const lap = !!(teach[code] && teach[code].part === 'lap');
-    if (!r) return { n: nm, st: 'off', lap: lap };
+    const cmd = teach[code] ? teach[code].part : '', lap = cmd === 'lap', redo = cmd === 'redo';
+    if (!r) return { n: nm, st: 'off', lap: lap, redo: redo };
     // v17 two-Chromebook rule: a device is on only if its LATEST row is under 2 min old and not 'away'.
     // Spans (first..last) come from non-away rows only.
     const latest = {}, span = {};
@@ -269,7 +269,7 @@ function arcade_(clsParam) {
     const live = Object.keys(span).filter(k => now - latest[k].t < 120000 && latest[k].part !== 'away');
     const dup = live.some(k => live.some(k2 => k2 !== k && span[k2].b > span[k].a + 1000 && span[k].b > span[k2].a + 1000));
     return { n: nm, st: now - r.t > 120000 ? 'idle' : 'on', s: r.stars, part: r.part,
-             mash: (r.presses >= 20 && r.wrong * 2 > r.presses) || r.slow >= 3, late: r.late > 60, dup: dup, lap: lap };
+             mash: (r.presses >= 20 && r.wrong * 2 > r.presses) || r.slow >= 3, late: r.late > 60, dup: dup, lap: lap, redo: redo };
   });
   return res;
 }
@@ -301,13 +301,14 @@ function arcPush_(word) {
   return code === 200 ? { ok: true, word: w, via: 'post' } : { error: 'form', code: code };
 }
 
-// v15 Practice Lap: send one kid to the Practice Lap (mode 'lap') or let them go (mode 'free').
+// v15 Practice Lap / v19 Redo: send one kid to the Practice Lap (mode 'lap'), make them redo the
+// whole warm-up on their own timer (mode 'redo'), or let them go / cancel either (mode 'free').
 // Writes one teacher row to the Check-in Form, the same row the game's own teacher screen sends:
-//   <nameCode>|teacher|0|lap|0|0|0|<epoch ms>|0|0|0|0|0
+//   <nameCode>|teacher|0|<lap|redo|free>|0|0|0|<epoch ms>|0|0|0|0|0
 // The name must be on a Picker class list. Only the scrambled code is written, never the name.
 function arcLap_(name, mode) {
   const m = String(mode || '').toLowerCase();
-  if (m !== 'lap' && m !== 'free') return { error: 'bad' };
+  if (m !== 'lap' && m !== 'free' && m !== 'redo') return { error: 'bad' };
   if (!ARC_PICKER || !ARC_CHECK) return { error: 'notset' };
   const nm = String(name || '');
   const known = arcRows_(SpreadsheetApp.openById(ARC_PICKER), 'Picker')

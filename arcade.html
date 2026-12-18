@@ -51,6 +51,13 @@ button{font-family:inherit;cursor:pointer}
 @keyframes pulse{50%{opacity:.55}}
 .err{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:#7a1730;border:2px solid var(--pink);border-radius:999px;padding:6px 18px;font-weight:700;display:none;z-index:5}
 /* PIN */
+.act{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:9}
+.act.show{display:flex}
+.act .box{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:20px 24px;display:flex;flex-direction:column;gap:12px;align-items:stretch;min-width:min(380px,90vw)}
+.act .who{font-size:clamp(22px,4vh,32px);font-weight:700;text-align:center}
+.act button{border:3px solid var(--line);background:var(--card2);color:#fff;border-radius:16px;padding:12px 18px;font:700 clamp(18px,3vh,24px) Andika,sans-serif}
+.act button.go{background:var(--neon);color:#241048;border-color:#fff}
+.act button.x{background:none;border:0;color:var(--mute);font-size:16px}
 .pin{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:10}
 .pin.show{display:flex}
 .pin form{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:24px 28px;display:flex;flex-direction:column;gap:12px;align-items:center}
@@ -86,12 +93,13 @@ button{font-family:inherit;cursor:pointer}
     </div>
     <div class="panel"><div class="ph" id="liveT">LIVE</div>
       <div class="lgrid" id="live"></div>
-      <div class="legend"><b class="bx">&#x274C; 2</b> two Chromebooks &nbsp; <b class="bm">!</b> lots of misses &nbsp; <b class="bl">late</b> joined late &nbsp; faded = not in &nbsp; <b class="bf">&#x1F3C1; sent</b> Practice Lap (tap a kid)</div>
+      <div class="legend"><b class="bx">&#x274C; 2</b> two Chromebooks &nbsp; <b class="bm">!</b> lots of misses &nbsp; <b class="bl">late</b> joined late &nbsp; faded = no name yet &nbsp; <b class="bf">&#x1F3C1; sent</b> tap a kid: Practice Lap or Redo</div>
     </div>
   </div>
   <div class="push"><span class="pl">Kids now:<b id="kidsNow">...</b></span><div id="pushBtns" style="display:contents"></div></div>
 </div>
 <div class="err" id="err"></div>
+<div class="act" id="act"><div class="box"><div class="who" id="actName"></div><button class="go" id="actLap">&#x1F3C1; Practice Lap</button><button class="go" id="actRedo">&#x1F501; Redo warm-up</button><button id="actFree">Let go</button><button class="x" id="actX">Cancel</button></div></div>
 <div class="pin" id="pin"><form id="pinForm"><div class="ph">TEACHER PIN</div><input id="pinIn" type="password" inputmode="numeric" autocomplete="off"><div class="sub" id="pinMsg">Same PIN as Links.</div><button>Go</button></form></div>
 
 <script src="links-config.js"></script>
@@ -153,21 +161,34 @@ function draw() {
     let c = 'lv ' + k.st, badges = '';
     if (k.st !== 'off') { if (k.dup) { c += ' dup'; badges += '<b class="bx">❌ 2</b>'; } if (k.mash) badges += '<b class="bm">!</b>'; if (k.late) badges += '<b class="bl">late</b>'; }
     if (k.lap) badges += '<b class="bf">\u{1F3C1} sent</b>';
-    return `<div class="${c}" data-n="${esc(k.n)}" data-lap="${k.lap ? 1 : 0}"><span class="n">${esc(k.n)}</span><span class="s">${k.st === 'off' ? '' : '⭐ ' + k.s}</span><span class="p">${k.st === 'off' ? 'not in' : esc(PART[k.part] || k.part || '')}</span><span class="b">${badges}</span></div>`;
+    if (k.redo) badges += '<b class="bf">\u{1F501} redo sent</b>';
+    return `<div class="${c}" data-n="${esc(k.n)}" data-cmd="${k.lap ? 'lap' : k.redo ? 'redo' : ''}"><span class="n">${esc(k.n)}</span><span class="s">${k.st === 'off' ? '' : '⭐ ' + k.s}</span><span class="p">${k.st === 'off' ? 'not in' : esc(PART[k.part] || k.part || '')}</span><span class="b">${badges}</span></div>`;
   }).join('') : '<div class="msg">No class list for this class.</div>';
   drawPush();
 }
 
-// Tap a kid's card: send them to the Practice Lap, or let them go if already sent (v15).
+// Tap a kid's card: menu with Practice Lap (v15), Redo warm-up (v19), Let go (cancels either).
+let actName = '';
 $('live').addEventListener('click', e => {
   const card = e.target.closest('.lv'); if (!card) return;
-  const n = card.dataset.n, on = card.dataset.lap === '1';
-  if (!confirm(on ? 'Let ' + n + ' go from the Practice Lap?' : 'Send ' + n + ' to the Practice Lap?')) return;
-  call({ action:'lap', name:n, mode: on ? 'free' : 'lap' }).then(d => {
-    if (!d.ok) { showErr(d.error === 'notset' ? 'Practice Lap is not set up yet.' : d.error === 'form' ? 'Practice Lap did not send.' : 'Practice Lap did not send. Is the web app on the newest version?'); return; }
+  actName = card.dataset.n; const cmd = card.dataset.cmd;
+  $('actName').textContent = actName;
+  $('actFree').style.display = cmd ? '' : 'none';
+  $('actFree').textContent = cmd === 'redo' ? 'Cancel redo' : 'Let go';
+  $('act').classList.add('show');
+});
+function sendCmd(mode) {
+  $('act').classList.remove('show');
+  call({ action:'lap', name:actName, mode }).then(d => {
+    if (!d.ok) { showErr(d.error === 'notset' ? 'Not set up yet.' : d.error === 'form' ? 'That did not send.' : 'That did not send. Is the web app on the newest version?'); return; }
     showErr(''); setTimeout(load, 1500); setTimeout(load, 4000);
   }).catch(() => {});
-});
+}
+$('actLap').onclick = () => sendCmd('lap');
+$('actRedo').onclick = () => sendCmd('redo');
+$('actFree').onclick = () => sendCmd('free');
+$('actX').onclick = () => $('act').classList.remove('show');
+$('act').onclick = e => { if (e.target === $('act')) $('act').classList.remove('show'); };
 
 function drawPush() {
   const w = data ? data.ctl.word.toLowerCase() : '';
