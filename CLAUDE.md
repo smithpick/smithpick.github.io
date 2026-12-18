@@ -67,7 +67,7 @@
 
 ## Open items
 - Class chips: waiting on him to paste the updated links-apps-script.gs, set GRADEBOOK_ID, and deploy a new version. Not confirmed on the real board yet.
-- Typing Arcade dashboard: Links script Version 8 deployed Dec 18 (covers v15 Practice Lap, v17 away, v18 slow alerts; Version 7 was v17). Lap from the board not yet tested with a kid. Earlier: WORKING Dec 11 (Version 5, data + Letters push confirmed at 3:42 PM). Push goes through FormApp as him; authorizeArcade() was run once to grant Forms. Still to see in a real class: Live during class time, a kid following a dashboard push. Choice push needs Choice added to the Control Form.
+- Typing Arcade dashboard: Links script Version 9 deployed Dec 18 3:42 PM (covers v15 Practice Lap, v17 away, v18 slow alerts, v19 Redo). Claude in Chrome deploys from the raw GitHub file; keep main pushed before handing it the prompt. Lap from the board not yet tested with a kid. Earlier: WORKING Dec 11 (Version 5, data + Letters push confirmed at 3:42 PM). Push goes through FormApp as him; authorizeArcade() was run once to grant Forms. Still to see in a real class: Live during class time, a kid following a dashboard push. Choice push needs Choice added to the Control Form.
 - Headphones tiles: placeholder emoji until he sends a photo of the class headphones.
 - Sub access: he can't share his Newline password. Check whether the board's built-in browser works without login; if so bookmark the site. Phone + QR is the fallback.
 - After the move: confirm Pages serves at smithpick.github.io, regenerate sub-qr.svg and sub-note.pdf with that URL, update README links.
