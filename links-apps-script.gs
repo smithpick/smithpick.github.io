@@ -247,7 +247,7 @@ function arcade_(clsParam) {
   const byCode = {}, teach = {};
   rows.forEach(r => {
     const a = String(r[0] || '').split('|'); if (a.length < 8) return;
-    const x = { code: a[0], dev: a[1], stars: +a[2] || 0, part: a[3], wrong: +a[4] || 0, presses: +a[5] || 0, late: +a[6] || 0, t: +a[7] || 0 };
+    const x = { code: a[0], dev: a[1], stars: +a[2] || 0, part: a[3], wrong: +a[4] || 0, presses: +a[5] || 0, late: +a[6] || 0, t: +a[7] || 0, slow: +a[13] || 0 };   // v18: 14th field slowN (missing = 0)
     if (now - x.t >= 45 * 60000) return;
     // v15: teacher command rows (dev 'teacher', part 'lap' or 'free') are never kid data.
     if (x.dev === 'teacher') { if (!teach[x.code] || x.t > teach[x.code].t) teach[x.code] = x; return; }
@@ -269,7 +269,7 @@ function arcade_(clsParam) {
     const live = Object.keys(span).filter(k => now - latest[k].t < 120000 && latest[k].part !== 'away');
     const dup = live.some(k => live.some(k2 => k2 !== k && span[k2].b > span[k].a + 1000 && span[k].b > span[k2].a + 1000));
     return { n: nm, st: now - r.t > 120000 ? 'idle' : 'on', s: r.stars, part: r.part,
-             mash: r.presses >= 20 && r.wrong * 2 > r.presses, late: r.late > 60, dup: dup, lap: lap };
+             mash: (r.presses >= 20 && r.wrong * 2 > r.presses) || r.slow >= 3, late: r.late > 60, dup: dup, lap: lap };
   });
   return res;
 }
